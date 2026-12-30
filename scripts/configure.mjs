@@ -1,0 +1,23 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+const input=process.argv[2]??'config/instance.example.json';
+const raw=JSON.parse(readFileSync(input,'utf8'));const required=JSON.parse(readFileSync('config/instance.example.json','utf8'));
+const fail=m=>{throw new Error('Invalid instance settings: '+m)};
+const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+const key=x=>typeof x==='string'&&x.length>0&&x.length<=300&&!/[\x00-\x1f]/.test(x)&&!['__proto__','prototype','constructor'].includes(x);
+const repo=x=>typeof x==='string'&&/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9_.-]{1,100}$/.test(x)&&!['.','..'].includes(x.split('/')[1]);
+const list=(x,check,len=20)=>Array.isArray(x)&&x.length<=len&&x.every(check)&&new Set(x).size===x.length;
+const map=(x,check,len=100)=>obj(x)&&Object.keys(x).length<=len&&Object.entries(x).every(([k,v])=>key(k)&&check(v,k));
+const target=x=>Array.isArray(x)&&x.length===2&&x.every(key);
+if(!obj(raw)||Object.keys(raw).some(k=>!Object.hasOwn(required,k)))fail('unsupported field');
+const c={...required,...raw};
+if(!map(c.engineeringRepositoryIds,(v,k)=>repo(k)&&typeof v==='string'&&/^[1-9][0-9]{0,18}$/.test(v),20))fail('engineeringRepositoryIds');
+if(!list(c.workboardRepositories,repo)||!list(c.observationRepositories,repo))fail('repository list');
+if(!Array.isArray(c.checkpoints)||c.checkpoints.length>20||c.checkpoints.some(d=>!obj(d)||Object.keys(d).some(k=>!['repository','ref','path','title','sections'].includes(k))||!c.workboardRepositories.includes(d.repository)||!key(d.ref)||!key(d.path)||d.path.split('/').some(x=>!x||['.','..'].includes(x))||!key(d.title)||(d.sections!==undefined&&(!list(d.sections,key,12)||!d.sections.length))))fail('checkpoints');
+if(!Array.isArray(c.observationRules)||c.observationRules.length>20||c.observationRules.some(r=>!obj(r)||Object.keys(r).some(k=>!['targetId','titleTerms','stopTerms','exceptionTerms'].includes(k))||!key(r.targetId)||!list(r.titleTerms,key,10)||!r.titleTerms.length||!list(r.stopTerms,key,10)||!r.stopTerms.length||!list(r.exceptionTerms,key,10)))fail('observationRules');
+if(!map(c.projectTargets,target)||!map(c.projectAliases,key)||!map(c.githubTargets,target)||!map(c.githubCases,key)||!map(c.domainLabels,key))fail('mapping');
+if(c.appHubUrl!==null){let u;try{u=new URL(c.appHubUrl)}catch{fail('appHubUrl')};if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash)fail('appHubUrl');}
+try{new Intl.DateTimeFormat('en',{timeZone:c.timeZone})}catch{fail('timeZone')};
+if(c.reviewLocalTime!==null&&(typeof c.reviewLocalTime!=='string'||!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(c.reviewLocalTime)))fail('reviewLocalTime');
+const output=(name,value)=>writeFileSync(name,'// Generated from local instance settings; no private data or credentials.\nexport const instance = Object.freeze('+JSON.stringify(value,null,2)+');\n');
+output('src/instance-settings.js',c);output('public/instance-settings.js',{engineeringRepositories:Object.keys(c.engineeringRepositoryIds),workboardRepositories:c.workboardRepositories,appHubUrl:c.appHubUrl,timeZone:c.timeZone});
+console.log('Generated instance settings. No remote operation performed.');

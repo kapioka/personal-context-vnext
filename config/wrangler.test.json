@@ -1,0 +1,43 @@
+{
+  "name": "vnext-test-fixture",
+  "main": "./src/index.js",
+  "compatibility_date": "2026-09-29",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": false
+  },
+  "vars": {
+    "APP_ENV": "development",
+    "APP_VERSION": "0.1.0",
+    "EMERGENCY_READ_ONLY": "false",
+    "CRON_DISABLED": "false",
+    "DAILY_REVIEW_MAX_AGE_HOURS": "36",
+    "COGNITIVE_SUPPORT_ENABLED": "true",
+    "MCP_SAFE_REVIEW_ENABLED": "true",
+    "COGNITIVE_WIP_LIMIT": "3",
+    "WORK_ITEMS_ENABLED": "true",
+    "ENGINEERING_SYNC_ENABLED": "false"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "vnext-test-fixture",
+      "database_id": "00000000-0000-4000-8000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "access": {
+    "dev": {
+      "aud": "personal-context-local",
+      "identity": {
+        "email": "local-dev@personal-context.invalid"
+      }
+    }
+  }
+}

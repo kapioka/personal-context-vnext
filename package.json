@@ -1,0 +1,29 @@
+{
+  "name": "personal-context-vnext-community",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "test": "node scripts/test.mjs",
+    "check:build": "node tools/deploy/build_release.mjs deploy --dry-run --outdir .wrangler-dry-run",
+    "migrate:local": "wrangler d1 migrations apply personal-context-vnext-local --local",
+    "configure": "node scripts/configure.mjs",
+    "check:ui": "node --check public/app.js && node --check public/knowledge-maintenance.js && node --check public/workboard-view.js",
+    "check:resilience": "node tools/resilience/local_restore_probe.mjs",
+    "backup:local": "node tools/resilience/export_backup.mjs --database personal-context-vnext-local --mode local",
+    "preflight:production": "node scripts/preflight-production.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.143.0",
+    "@modelcontextprotocol/client": "2.2.0"
+  },
+  "dependencies": {
+    "jose": "6.2.12",
+    "@modelcontextprotocol/server": "2.2.0",
+    "zod": "4.3.6"
+  }
+}

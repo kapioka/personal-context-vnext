@@ -1,0 +1,52 @@
+{
+  "name": "personal-context-vnext-your-instance",
+  "main": "./src/index.js",
+  "compatibility_date": "2026-09-29",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": {
+      "enabled": true,
+      "persist": true,
+      "invocation_logs": false
+    }
+  },
+  "vars": {
+    "APP_ENV": "production",
+    "APP_VERSION": "0.1.0",
+    "ACCESS_TEAM_DOMAIN": "REPLACE_YOUR_ACCESS_TEAM_DOMAIN",
+    "ACCESS_POLICY_AUD": "REPLACE_YOUR_OWNER_AUD",
+    "EMERGENCY_READ_ONLY": "true",
+    "CRON_DISABLED": "true",
+    "DAILY_REVIEW_MAX_AGE_HOURS": "36",
+    "COGNITIVE_SUPPORT_ENABLED": "true",
+    "CONTEXT_RELATED_KNOWLEDGE_ENABLED": "true",
+    "CONTEXT_MEMORY_REVIEW_ENABLED": "true",
+    "MCP_SAFE_REVIEW_ENABLED": "true",
+    "CONTEXT_LEXICAL_RECALL_ENABLED": "true",
+    "CONTEXT_TEMPORAL_RECALL_ENABLED": "true",
+    "CONTEXT_SCOPED_RELATION_ENABLED": "true",
+    "CONTEXT_DUPLICATE_REVIEW_ENABLED": "true",
+    "KNOWLEDGE_CONNECTION_DAILY_LIMIT": "12",
+    "COGNITIVE_WIP_LIMIT": "3",
+    "WORK_ITEMS_ENABLED": "true",
+    "ENGINEERING_SYNC_ENABLED": "false",
+    "MUSE_CAPTURE_ENABLED": "false"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "REPLACE_YOUR_NEW_D1_NAME",
+      "database_id": "REPLACE_YOUR_NEW_D1_UUID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "account_id": "REPLACE_YOUR_CLOUDFLARE_ACCOUNT_ID"
+}

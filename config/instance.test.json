@@ -1,0 +1,112 @@
+{
+  "engineeringRepositoryIds": {
+    "example-owner/memory-demo": "123456789"
+  },
+  "workboardRepositories": [
+    "example-owner/memory-demo",
+    "example-owner/bridge-demo",
+    "example-owner/hub-demo",
+    "example-owner/voice-demo",
+    "example-owner/ui-demo",
+    "example-owner/ideas-demo"
+  ],
+  "checkpoints": [
+    {
+      "repository": "example-owner/hub-demo",
+      "ref": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "path": "docs/checkpoint.md",
+      "title": "Fixture checkpoint",
+      "sections": [
+        "現在の状態",
+        "未確認",
+        "次の一手"
+      ]
+    }
+  ],
+  "projectTargets": {
+    "example-owner/memory-demo": [
+      "context-demo",
+      "Memory demo"
+    ],
+    "example-owner/bridge-demo": [
+      "bridge-demo",
+      "Bridge demo"
+    ],
+    "example-owner/hub-demo": [
+      "hub-demo",
+      "Hub demo"
+    ],
+    "example-owner/voice-demo": [
+      "voice-demo",
+      "Voice demo"
+    ],
+    "example-owner/ui-demo": [
+      "ui-demo",
+      "UI demo"
+    ],
+    "example-owner/ideas-demo": [
+      "ideas-demo",
+      "Ideas demo"
+    ],
+    "hub-project": [
+      "hub-demo",
+      "Hub demo"
+    ],
+    "bridge-project": [
+      "bridge-demo",
+      "Bridge demo"
+    ],
+    "personal-context": [
+      "vnext",
+      "Memory system"
+    ]
+  },
+  "projectAliases": {
+    "Example Hub": "hub-project",
+    "Example Bridge": "bridge-project"
+  },
+  "githubTargets": {
+    "example-owner/memory-demo:github_pr:301": [
+      "hub-demo",
+      "Hub demo"
+    ],
+    "example-owner/memory-demo:github_pr:302": [
+      "billing-demo",
+      "Billing demo"
+    ]
+  },
+  "githubCases": {
+    "example-owner/memory-demo:github_pr:301": "hub-case",
+    "example-owner/hub-demo:github_doc:": "hub-case",
+    "example-owner/voice-demo:github_issue:1": "voice-case",
+    "example-owner/voice-demo:github_issue:2": "voice-case",
+    "example-owner/voice-demo:github_issue:3": "voice-case",
+    "example-owner/voice-demo:github_issue:4": "voice-case",
+    "example-owner/voice-demo:github_issue:5": "voice-case"
+  },
+  "observationRepositories": [
+    "example-owner/ideas-demo"
+  ],
+  "domainLabels": {
+    "cooking": "料理"
+  },
+  "appHubUrl": null,
+  "timeZone": "Asia/Tokyo",
+  "observationRules": [
+    {
+      "targetId": "bridge-demo",
+      "titleTerms": [
+        "ExampleConnector"
+      ],
+      "stopTerms": [
+        "停止"
+      ],
+      "exceptionTerms": [
+        "代替",
+        "比較",
+        "再評価"
+      ]
+    }
+  ],
+  "reviewLocalTime": "06:00"
+}

@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Personal Context</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/dashboard.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#app">本文へ移動</a>
+  <header class="site-header">
+    <div class="topbar">
+      <a class="brand" href="#overview">Personal Context</a>
+      <a class="app-hub-link" hidden>アプリハブ</a>
+      <a id="detail-back" class="detail-back" href="#tasks" hidden>対応事項</a>
+      <nav class="nav" aria-label="主な画面">
+        <a href="#overview" data-view="overview"><span data-icon="home"></span><span>本日</span></a>
+        <a href="#tasks?mode=owner" data-view="tasks" data-mode="owner"><span data-icon="list"></span><span>対応事項</span></a>
+        <a href="#knowledge" data-view="knowledge"><span data-icon="book"></span><span>知識</span></a>
+        <a href="#tasks?mode=history" data-view="tasks" data-mode="history"><span data-icon="history"></span><span>履歴</span></a>
+      </nav>
+      <details class="more-nav"><summary aria-label="その他の画面と点検"><span class="desktop-copy">その他</span><span class="desktop-copy" data-icon="down"></span><span class="mobile-copy" data-icon="settings"></span></summary><div>
+        <a href="/workboard.html">対象別の進捗</a><a href="#events" data-view="events">イベント</a><a href="#insights" data-view="insights">気づき</a>
+        <a href="#connections" data-view="connections">知識のつながり</a><a href="#inspection" data-view="inspection">点検状況</a><a href="#runs" data-view="runs">実行履歴</a>
+      </div></details>
+      <div id="system-badge" class="status-badge" aria-live="polite">取得状態を確認中</div>
+      <a href="#inspection" class="settings-link" aria-label="点検と取得状態"><span data-icon="settings"></span></a>
+      <div class="page-location sr-only"><span id="current-page">本日</span><code id="current-fragment">#overview</code></div>
+    </div>
+  </header>
+
+  <main id="app" class="shell" tabindex="-1">
+    <section id="view-overview" class="view today-view" data-view-panel="overview">
+      <div class="today-main">
+        <div class="today-intro"><p class="today-date live-date"></p><h1>今日は、ここから。</h1>
+          <p class="today-copy">確認する候補と、作業の次の一手を見渡せます。</p>
+          <p id="today-load-state" class="today-meta" role="status" aria-live="polite">本日の候補を取得中…</p>
+          <a href="#tasks?mode=owner" class="text-link today-manage">対応事項の一覧を開く<span data-icon="arrow"></span></a>
+          <a href="/workboard.html" class="text-link today-manage">対象別の進捗・作業再開<span data-icon="arrow"></span></a>
+        </div>
+        <section class="today-actions" aria-labelledby="today-actions-heading"><h2 id="today-actions-heading">今日の対応候補</h2>
+          <p class="today-meta">期限と現在の状態からの候補です。今日実施するかは、ご自身で判断してください。</p><div id="today-actions"></div>
+        </section>
+      </div>
+      <aside class="today-aside"><section aria-labelledby="today-review-heading"><h2 id="today-review-heading">判断待ち</h2><p id="today-review-count" class="today-meta"></p><div id="today-review"></div><a class="text-link" href="#tasks?mode=owner">一覧で確認<span data-icon="arrow"></span></a></section>
+        <section aria-labelledby="today-resume-heading"><h2 id="today-resume-heading">再開できる作業</h2><div id="today-resume"></div></section>
+      </aside>
+      <section class="today-timeline"><h2>最近の変化</h2><div id="today-activity" class="timeline"></div></section>
+      <details class="today-health"><summary>更新と取得の詳細</summary><p id="today-status-copy">取得状態を確認しています。</p>
+          <button id="refresh-overview" class="secondary" type="button">再取得</button>
+          <div id="overview-cards" class="metric-grid"></div><div id="component-list" class="stack"></div><div id="daily-review" class="stack"></div>
+          <div id="recent-activity" class="list" hidden></div>
+      </details>
+      <footer class="today-footer"><span id="today-acquisition">取得状態を確認中</span><span>現在の状態と履歴は分けて表示</span></footer>
+    </section>
+
+    <section id="view-events" class="view" data-view-panel="events" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Capture lifecycle</p>
+          <h1>イベント</h1>
+        </div>
+        <div class="filters">
+          <label>状態
+            <select id="event-status">
+              <option value="">すべて</option>
+              <option value="pending">pending</option>
+              <option value="needs_review">needs_review</option>
+              <option value="processed">processed</option>
+              <option value="archived">archived</option>
+            </select>
+          </label>
+          <label>根拠
+            <select id="event-evidence">
+              <option value="">すべて</option>
+              <option value="user_explicit">user_explicit</option>
+              <option value="user_confirmed">user_confirmed</option>
+              <option value="user_authored">user_authored</option>
+              <option value="tool_verified">tool_verified</option>
+              <option value="assistant_inference">assistant_inference</option>
+              <option value="assistant_proposal">assistant_proposal</option>
+              <option value="external_source">external_source</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div id="events-list" class="list"></div>
+    </section>
+
+    <section id="view-knowledge" class="view" data-view-panel="knowledge" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Long-term context</p>
+          <h1>知識</h1>
+        </div>
+        <div class="filters">
+          <label>種類
+            <select id="knowledge-kind">
+              <option value="">すべて</option>
+              <option value="decision">decision</option>
+              <option value="preference">preference</option>
+              <option value="policy">policy</option>
+              <option value="workflow">workflow</option>
+              <option value="state">state</option>
+              <option value="fact">fact</option>
+              <option value="lesson">lesson</option>
+              <option value="requirement">requirement</option>
+            </select>
+          </label>
+          <label>状態
+            <select id="knowledge-status">
+              <option value="">すべて</option>
+              <option value="candidate">candidate</option>
+              <option value="active">active</option>
+              <option value="needs_review">needs_review</option>
+              <option value="superseded">superseded</option>
+              <option value="archived">archived</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div id="knowledge-list" class="list"></div>
+    </section>
+
+    <section id="view-connections" class="view" data-view-panel="connections" hidden>
+      <div class="section-heading">
+        <div><p class="eyebrow">Connections</p><h1>知識のつながり</h1></div>
+        <button id="refresh-connections" class="secondary" type="button">更新</button>
+      </div>
+      <p class="view-note">分野・案件から知識を選ぶと、登録されているつながりが点と線で見えます。点を押すと直接つながる項目が強調されます。</p>
+      <section class="map-knowledge-picker" aria-label="分野・案件から知識を選ぶ">
+        <h2>分野からたどる</h2>
+        <p class="muted">点を押すと次の階層が開きます。ここでの線は分類の案内です。</p>
+        <div id="connection-tree" aria-live="polite"></div>
+        <p id="connection-picker-status" class="muted" role="status" hidden></p>
+        <div id="connection-picker-pager"></div>
+      </section>
+      <h2 class="connection-relationship-heading">選んだ知識の関係</h2>
+      <p id="connections-summary" class="muted connection-summary" role="status"></p>
+      <div id="connections-controls" hidden>
+        <div class="connections-toolbar" role="group" aria-label="グラフの操作">
+          <button id="connection-mode" class="secondary" type="button" aria-pressed="false">列表示</button>
+          <button id="connection-back" class="secondary" type="button">前の中心に戻る</button>
+          <button id="connection-fit" class="secondary" type="button">全体に合わせる</button>
+          <button id="connection-reset" class="secondary" type="button">配置を戻す</button>
+          <button id="connection-zoom-in" class="secondary" type="button">拡大</button>
+          <button id="connection-zoom-out" class="secondary" type="button">縮小</button>
+          <button id="connection-refresh" class="secondary" type="button">グラフを再取得</button>
+          <label><input id="connections-sources" type="checkbox"> 出典を表示</label>
+        </div>
+        <p class="muted connection-map-note">青：知識、緑：タスク、紫：気づき、灰：イベント。長い破線は候補、短い破線は推論、点線は出典です。線の詳しい意味は下の一覧で確認できます。</p>
+      </div>
+      <div id="connections-graph" class="connection-map" tabindex="-1" role="region" aria-label="選択した知識のつながり"></div>
+      <div id="connection-selection" class="connection-selection" role="group" aria-label="選択したノードの操作" hidden></div>
+      <p id="connection-action-status" class="muted" role="status"></p>
+      <details id="connections-relations" class="connection-relations" hidden>
+        <summary>関係と出典の一覧</summary>
+        <ul id="connections-links" class="list"></ul>
+      </details>
+
+    </section>
+
+    <section id="view-tasks" class="view work-view" data-view-panel="tasks" hidden>
+      <div class="work-heading"><h1>対応事項</h1><p class="live-date"></p><p>AIの処理状況は<a href="#events">イベント</a>・<a href="#inspection">点検状況</a>・<a href="#runs">実行履歴</a>で確認できます。</p></div>
+      <div class="workbench">
+        <div id="work-master" class="work-master">
+          <label class="work-search"><span data-icon="search"></span><span class="sr-only">タイトルや内容で検索</span><input id="work-query" type="search" placeholder="タイトルや内容で検索…" autocomplete="off"></label>
+          <div class="work-tabs" role="group" aria-label="対応事項の範囲"><button type="button" data-work-mode="owner" aria-pressed="true">本人の対応<span id="work-count"></span></button><button type="button" data-work-mode="application" aria-pressed="false">任意の反映</button><button type="button" data-work-mode="history" aria-pressed="false">判断済み・履歴</button><button type="button" data-work-mode="all" aria-pressed="false">すべて</button></div>
+          <label class="work-type">種類：<select id="work-type"><option value="">すべて</option><option value="insight">気づき</option><option value="knowledge">知識</option><option value="event">イベント</option><option value="task">タスク</option><option value="github_issue">GitHub Issue</option><option value="inspection">点検</option></select></label>
+          <details class="work-advanced"><summary>取得状態・絞り込み</summary>        <div class="filters work-filters">
+          <label>範囲<select id="work-mode"><option value="owner">本人の対応</option><option value="application">既存情報への反映（任意）</option><option value="all">すべて</option><option value="history">判断済み・履歴</option></select></label>
+          <label>取得元<select id="work-source"><option value="">すべての取得元</option><option value="task">Task</option><option value="github_issue">GitHub Issue</option><option value="event">Event</option><option value="knowledge">Knowledge</option><option value="insight">Insight</option><option value="inspection">点検異常</option></select></label>
+          <label>案件<input id="work-project" placeholder="案件キー"></label>
+          <label>機密区分<select id="work-sensitivity"><option value="normal">通常のみ</option><option value="sensitive">sensitiveまで</option><option value="restricted">ownerの全区分</option></select></label>
+        <label>状態
+          <select id="task-status">
+            <option value="">すべて</option>
+            <option value="open">open</option>
+            <option value="in_progress">in_progress</option>
+            <option value="blocked">blocked</option>
+            <option value="deferred">deferred</option>
+            <option value="done">done</option>
+            <option value="cancelled">cancelled</option>
+            <option value="archived">archived</option>
+            <option value="pending">pending</option><option value="needs_review">needs_review</option>
+            <option value="candidate">candidate</option><option value="active">active</option>
+            <option value="processed">processed</option><option value="closed">closed</option>
+            <option value="acknowledged">acknowledged</option><option value="resolved">resolved</option>
+          </select>
+        </label>
+      </div>
+
+            <div id="work-notices"></div>
+            <section id="context-panel" hidden><label><input id="context-low-load" type="checkbox">次の1手に絞る</label><div id="context-summary"></div><div id="context-memory-review"></div><details><summary>Cloudflare拡張の判断材料</summary><div id="context-expansion"></div></details></section>
+          </details>
+          <div id="work-coverage" aria-live="polite"></div>
+          <div id="tasks-list" class="list"></div><div id="work-pager"></div>
+          <p class="work-history-note">完了した項目は履歴から確認できます。</p>
+        </div>
+        <section id="work-detail" class="work-detail" aria-label="選択した対応事項"><div class="detail-placeholder">一覧から内容を開いて、確認・判断できます。</div></section>
+      </div>
+    </section>
+
+    <section id="view-insights" class="view" data-view-panel="insights" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Higher-order candidates</p>
+          <h1>気づき・候補</h1>
+        </div>
+        <div class="filters">
+          <label>種類
+            <select id="insight-type">
+              <option value="">すべて</option>
+              <option value="connection">connection</option>
+              <option value="insight">insight</option>
+              <option value="opportunity">opportunity</option>
+              <option value="reframe">reframe</option>
+              <option value="anti_loop">anti_loop</option>
+            </select>
+          </label>
+          <label>状態
+            <select id="insight-status">
+              <option value="">すべて</option>
+              <option value="candidate">candidate</option>
+              <option value="accepted">accepted</option>
+              <option value="tried">tried</option>
+              <option value="useful">useful</option>
+              <option value="not_useful">not_useful</option>
+              <option value="implemented">implemented</option>
+              <option value="dismissed">dismissed</option>
+              <option value="stale">stale</option>
+              <option value="archived">archived</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div id="insights-list" class="list"></div>
+    </section>
+
+    <section id="view-inspection" class="view" data-view-panel="inspection" hidden>
+      <div class="section-heading"><div><p class="eyebrow">Inspection</p><h1>点検状況</h1></div><button id="refresh-inspection" class="secondary" type="button">更新</button></div>
+      <p class="view-note">人とAIが同じ記録を確認します。「確認済み」は対応の確認で、問題の解消とは別です。</p>
+      <div id="inspection-summary" class="history-summary" aria-live="polite"></div>
+      <p id="inspection-monitor" class="muted"></p>
+      <p><a href="/knowledge-maintenance.html">所有者承認による一時整理</a></p>
+      <section class="panel"><h3>異常と対応状況</h3><div id="inspection-issues" class="list"></div></section>
+      <section class="panel"><h3>未点検・再点検・判断保留</h3><p class="muted">現行版と出典を対象にした進捗です。全組み合わせの比較や、リンクの正しさを保証する数値ではありません。</p><div id="inspection-knowledge" class="list"></div><div id="inspection-pager"></div></section>
+      <section class="panel"><h3>直近のつながり点検</h3><div id="inspection-events" class="list"></div></section>
+      <section class="panel"><h3>確認・対応の履歴</h3><div id="inspection-actions" class="list"></div><div id="inspection-history-pager"></div></section>
+    </section>
+
+    <section id="view-runs" class="view" data-view-panel="runs" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Execution history</p>
+          <h1>実行履歴</h1>
+        </div>
+        <button id="refresh-runs" class="secondary" type="button">更新</button>
+      </div>
+      <div id="runs-summary" class="history-summary" aria-live="polite"></div>
+      <p class="view-note">D1に届いたDaily Intelligenceのバッチ記録です。1バッチの成功やサービスの正常判定は、日次全体の完了を意味しません。未開始・接続前の拒否や失敗は含まれません。予定日時は実行元の申告で、定期実行の証明ではありません。日次全体の結果は定刻チャットの最終報告で確認できます。</p>
+      <section class="panel">
+        <div class="run-columns" aria-hidden="true"><span>記録日時 / 実行元</span><span>結果</span><span>対象 / 更新</span></div>
+        <div id="runs-list" class="list"></div>
+      </section>
+      <details class="panel health-panel"><summary>システムの詳細</summary><div id="health-detail" class="stack"></div><h2>自動処理と停止状態</h2><div id="cron-control-detail" class="stack" aria-live="polite"></div></details>
+    </section>
+  </main>
+
+  <dialog id="detail-dialog">
+    <div class="dialog-head">
+      <div>
+        <p id="detail-kicker" class="eyebrow">Detail</p>
+        <h2 id="detail-title">Detail</h2>
+      </div>
+      <button id="detail-close" class="secondary" type="button">閉じる</button>
+    </div>
+    <div id="detail-body" class="detail-body"></div>
+  </dialog>
+
+  <div id="error-banner" class="error-banner" hidden role="alert"></div>
+</body>
+</html>

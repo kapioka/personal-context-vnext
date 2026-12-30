@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>対象別の進捗 · Personal Context</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/workboard.css">
+  <script type="module" src="/workboard-view.js"></script>
+</head>
+<body>
+  <header class="site-header wb-header">
+    <div class="topbar"><a class="brand" href="/#overview">Personal Context</a><nav aria-label="他のページ"><a href="/#overview">本日</a><a href="/#tasks?mode=owner">対応事項</a></nav></div>
+  </header>
+  <main class="shell wb-shell" id="workboard">
+    <div class="wb-intro"><div><p class="eyebrow">WORKBOARD</p><h1>対象別の進捗</h1><p class="muted">何をしたいか。何が足りないか。どこで止まっていて、次は何か。</p></div><button type="button" id="wb-refresh" class="secondary">再取得</button></div>
+    <div class="wb-status" id="wb-status" role="status" aria-live="polite">vNext・GitHubを読み取り中…</div>
+    <div class="wb-metrics" aria-label="現在の取得件数">
+      <div><strong id="wb-target-count">—</strong><span>対応中の対象</span></div>
+      <div><strong id="wb-goal-count">—</strong><span>再開・確認候補</span></div>
+      <div><strong id="wb-hold-count">—</strong><span>保留・観察・依存更新</span></div>
+    </div>
+    <div class="wb-controls">
+      <label for="wb-search">対象・目的を検索 <input id="wb-search" type="search" placeholder="例：プロジェクト、次の手" autocomplete="off"></label>
+      <label for="wb-filter">状態 <select id="wb-filter"><option value="">すべての再開候補</option><option value="in_progress">進行中</option><option value="blocked">条件待ち</option><option value="open">未着手</option><option value="unverified">状態確認が必要</option></select></label>
+    </div>
+    <section aria-labelledby="wb-current-heading">
+      <h2 id="wb-current-heading">対象と目的</h2>
+      <p class="wb-small">GitHubがopenというだけでは、作業中・未完了とは断定しません。次の一手の出典を確認してから再開できます。</p>
+      <div id="wb-targets" class="wb-targets" aria-busy="true"></div>
+    </section>
+    <details class="panel wb-lower" id="wb-observation"><summary>保留・観察・状態記録のみ <span id="wb-other-count"></span></summary><p class="wb-small">通常の実行候補とは分けています。保留中のTask・GitHub候補・作業状況が未確認の知識などです。</p><div id="wb-other" class="wb-targets"></div></details>
+    <details class="panel wb-lower" id="wb-coverage"><summary>取得範囲・未取得情報</summary><div id="wb-source-coverage"></div></details>
+  </main>
+</body>
+</html>

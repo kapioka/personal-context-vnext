@@ -1,0 +1,11 @@
+{
+  "name": "personal-context-work-items-restore-probe",
+  "main": "../../src/index.js",
+  "compatibility_date": "2026-09-29",
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "personal-context-work-items-restore-probe",
+    "database_id": "00000000-0000-4000-8000-000000001010",
+    "migrations_dir": "../../migrations"
+  }]
+}

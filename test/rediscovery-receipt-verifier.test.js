@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createReceiptVerifier} from '../tools/discovery/ledger/receipt-verifier.mjs';
+import {sha256Hex} from '../src/domain/utils.js';
+const a={status:'accepted',requestId:'req:one',messageId:'msg:one',roomId:'room:one'};
+const m={message_id:'msg:one',channel:'chatgpt',author:'aeon',author_id:'author:configured',deleted_at:null,content:{text:'fictional proposal'},sent_at:'2026-12-29T00:00:00Z',owner_read_state:'unread'};
+const r={partial:false,room_id:'room:one',message:m};
+const verify=(accepted=a,readback=r)=>createReceiptVerifier({roomId:'room:one',authorId:'author:configured',getAcceptedReceipt:async()=>accepted,readStoredMessage:async()=>readback})('req:one','msg:one');
+test('accepted exact request/readback binds actual body and receipt, not owner reading',async()=>{const v=await verify();assert.equal(v.proposalDigest,await sha256Hex(m.content.text));assert.equal(v.requestId,a.requestId);assert.equal(v.messageId,a.messageId);assert.equal('owner_read_state' in v,false)});
+test('accepted alone never confirms; no acceptance, wrong binding, or partial cannot verify',async()=>{for(const x of [null,{...a,status:'unknown'},{...a,requestId:'req:other'},{...a,messageId:'msg:other'},{...a,roomId:'room:other'}])assert.equal(await verify(x),null);for(const x of [null,{...r,partial:true},{...r,room_id:'room:other'}])assert.equal(await verify(a,x),null)});
+test('wrong sender, channel, deleted record, wrong id, absent plaintext all fail closed',async()=>{for(const x of [{author_id:'other'},{author:'user'},{channel:'slack'},{deleted_at:'2026-12-29T00:00:00Z'},{message_id:'msg:other'},{content:{}}])assert.equal(await verify(a,{...r,message:{...m,...x}}),null)});
